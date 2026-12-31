@@ -5,21 +5,38 @@ create table if not exists public.knkm_admins (
 
 alter table public.knkm_admins enable row level security;
 
-create or replace function public.is_knkm_admin()
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+grant usage on schema private to authenticated;
+
+create or replace function private.is_knkm_admin()
 returns boolean
 language sql
 stable
 security definer
 set search_path = ''
 as $$
-  select exists (
+  select auth.uid() is not null and exists (
     select 1
     from public.knkm_admins
     where user_id = auth.uid()
   );
 $$;
 
-revoke all on function public.is_knkm_admin() from public;
+revoke all on function private.is_knkm_admin() from public, anon, authenticated;
+grant execute on function private.is_knkm_admin() to authenticated;
+
+create or replace function public.is_knkm_admin()
+returns boolean
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select private.is_knkm_admin();
+$$;
+
+revoke all on function public.is_knkm_admin() from public, anon, authenticated;
 grant execute on function public.is_knkm_admin() to authenticated;
 
 create table if not exists public.knkm_content (
