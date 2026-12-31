@@ -2,7 +2,7 @@
 
 ## GitHub Pages
 
-The deployment workflow is ready for <https://amirhosseinboriyaii-cmd.github.io/kadnevis/>. Before its first successful deployment, open the repository **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**, and save. This one-time repository setting could not be changed by the current GitHub integration. After that, pushes to `main` deploy automatically. The workflow publishes both the root page and the existing `kodnevis-kodmusic-fixed.html` URL, and includes the Google Search Console verification file. Set the repository homepage to the Pages URL in **Settings → General** after Pages is enabled. The `netlify.app` hostname belongs to Netlify and cannot be assigned to GitHub Pages.
+The deployment workflow is ready for <https://amirhosseinboriyaii-cmd.github.io/kadnevis/>. Before its first successful deployment, open the repository **Settings → Pages**, set **Build and deployment → Source** to **GitHub Actions**, and save. The current GitHub App integration was denied permission to enable Pages or change this repository setting. After enabling Pages, pushes to `main` deploy automatically. The workflow publishes both the root page and the existing `kodnevis-kodmusic-fixed.html` URL, plus the Google Search Console verification file, `robots.txt`, and `sitemap.xml`. Set the repository homepage to the Pages URL in **Settings → General** after Pages is enabled. The `netlify.app` hostname belongs to Netlify and cannot be assigned to GitHub Pages.
 
 ## Supabase uploads
 

@@ -26,10 +26,9 @@ jobs:
           cp kodnevis-kodmusic-fixed.html _site/index.html
           cp kodnevis-kodmusic-fixed.html _site/kodnevis-kodmusic-fixed.html
           cp app.js supabase-config.js google3fb4c7832ad0ee4a.html _site/
+          cp robots.txt sitemap.xml _site/
       - name: Configure Pages
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
