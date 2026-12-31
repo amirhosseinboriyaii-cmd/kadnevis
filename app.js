@@ -57,18 +57,17 @@ async function initializeSupabase() {
     setStatus('انتشار محتوا هنوز به Supabase متصل نشده است. مدیر باید پیکربندی عمومی پروژه را در supabase-config.js تنظیم کند.');
     return false;
   }
-  if (!window.supabase?.createClient) {
-    setStatus('کتابخانه اتصال به مخزن محتوا بارگذاری نشد. اتصال اینترنت را بررسی و صفحه را دوباره بارگذاری کنید.');
-    return false;
-  }
   try {
     const projectUrl = new URL(config.url);
     if (projectUrl.protocol !== 'https:') throw new Error('آدرس Supabase باید HTTPS باشد.');
     if (!window.supabase?.createClient) await loadSupabaseSdk();
+    if (!window.supabase?.createClient) {
+      throw new Error('کتابخانه Supabase بارگذاری شد اما اتصال آن در دسترس نیست.');
+    }
     supabaseClient = window.supabase.createClient(projectUrl.origin, config.publishableKey);
     return true;
   } catch (error) {
-    setStatus(`پیکربندی Supabase نامعتبر است: ${error.message}`);
+    setStatus(`راه‌اندازی اتصال Supabase ناموفق بود: ${error.message}`);
     return false;
   }
 }
