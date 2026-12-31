@@ -8,6 +8,7 @@ let supabaseClient = null;
 let items = [];
 let currentUser = null;
 let isAdmin = false;
+let supabaseInitializationMessage = '';
 
 function esc(value = '') {
   return String(value).replace(/[&<>"']/g, character => ({
@@ -54,7 +55,8 @@ function loadSupabaseSdk() {
 async function initializeSupabase() {
   const config = window.KNKM_SUPABASE_CONFIG;
   if (!config?.url || !isPublicKey(config.publishableKey)) {
-    setStatus('انتشار محتوا هنوز به Supabase متصل نشده است. مدیر باید پیکربندی عمومی پروژه را در supabase-config.js تنظیم کند.');
+    supabaseInitializationMessage = 'پیکربندی عمومی Supabase در دسترس نیست. آدرس پروژه و کلید Publishable را در supabase-config.js بررسی کنید.';
+    setStatus(supabaseInitializationMessage);
     return false;
   }
   try {
@@ -65,9 +67,11 @@ async function initializeSupabase() {
       throw new Error('کتابخانه Supabase بارگذاری شد اما اتصال آن در دسترس نیست.');
     }
     supabaseClient = window.supabase.createClient(projectUrl.origin, config.publishableKey);
+    supabaseInitializationMessage = '';
     return true;
   } catch (error) {
-    setStatus(`راه‌اندازی اتصال Supabase ناموفق بود: ${error.message}`);
+    supabaseInitializationMessage = `راه‌اندازی اتصال Supabase ناموفق بود: ${error.message}`;
+    setStatus(supabaseInitializationMessage);
     return false;
   }
 }
@@ -157,7 +161,8 @@ function details(id) {
 
 function showLogin() {
   if (!supabaseClient) {
-    openModal('<h3>راه‌اندازی انتشار</h3><p>برای انتشار فایل‌ها و نمایش آن‌ها به همه بازدیدکنندگان، ابتدا آدرس پروژه و کلید عمومی آن را در supabase-config.js قرار دهید و اسکریپت راه‌اندازی Supabase را اجرا کنید.</p><div class="dialogActions"><button class="close" onclick="closeModal()">بستن</button></div>');
+    const message = supabaseInitializationMessage || 'اتصال Supabase در دسترس نیست. وضعیت اتصال را بررسی و صفحه را دوباره بارگذاری کنید.';
+    openModal(`<h3>اتصال انتشار در دسترس نیست</h3><p>${esc(message)}</p><div class="dialogActions"><button class="close" onclick="closeModal()">بستن</button></div>`);
     return;
   }
   openModal(`<h3>ورود مدیریت</h3><p style="color:#aaa;font-size:12px">با حساب مدیر Supabase وارد شوید.</p><form onsubmit="loginAdmin(event)"><div class="field"><label for="adminEmail">ایمیل</label><input id="adminEmail" type="email" autocomplete="username" required></div><div class="field"><label for="adminPassword">رمز عبور</label><input id="adminPassword" type="password" autocomplete="current-password" required></div><div class="dialogActions"><button type="button" class="close" onclick="closeModal()">انصراف</button><button type="submit" class="btn">ورود</button></div></form>`);
@@ -325,12 +330,24 @@ async function addItem() {
 
   try {
     await createRemoteItem(item, file, thumbnail);
-    await loadPublicContent();
-    adminPanel();
   } catch (error) {
     console.error('Content publishing failed.', error);
     alert(`انتشار محتوا ناموفق بود: ${error.message}`);
+    return;
   }
+
+  try {
+    await loadPublicContent();
+  } catch (error) {
+    console.error('Published content could not be refreshed.', error);
+    setStatus(`محتوا در Supabase ثبت شد، اما تازه‌سازی فهرست ناموفق بود: ${error.message}`);
+    adminPanel();
+    alert(`محتوا ثبت شد، اما فهرست سایت تازه‌سازی نشد: ${error.message}`);
+    return;
+  }
+  setStatus(`«${name}» با موفقیت منتشر شد و در فهرست عمومی نمایش داده می‌شود.`);
+  adminPanel();
+  alert(`«${name}» با موفقیت منتشر شد.`);
 }
 
 async function migrateLocalContent() {
